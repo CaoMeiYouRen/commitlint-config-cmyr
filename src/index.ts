@@ -22,6 +22,7 @@ export default {
         'body-max-line-length': [0, 'never'],
         'footer-max-line-length': [0, 'never'],
         'header-max-length': [2, 'always', 140],
+        // 默认启用：对既有消费方属于破坏性行为变更，可通过 'breaking-review': [0] 关闭
         'breaking-review': [2, 'always'],
     },
     prompt: {

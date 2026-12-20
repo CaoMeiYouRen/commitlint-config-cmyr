@@ -21,9 +21,11 @@ const BANG_HEADER_PATTERN = /^\w+(?:\(.*\))?!: /
 // 与 conventional-commits-parser 的 note 识别保持一致，并兼容大小写、前导空白与 `*` / `|`。
 const BREAKING_CHANGE_PATTERN = /^[\s|*]*BREAKING\s+CHANGE\s*:(.*)$/i
 const HYPHENATED_BREAKING_CHANGE_PATTERN = /^[\s|*]*BREAKING\s*-\s*CHANGE\s*:(.*)$/i
-const BREAKING_REVIEW_LINE_PATTERN = /^Breaking-Review:(.*)$/
+const BREAKING_REVIEW_LINE_PATTERN = /^[\s|*]*Breaking-Review:/i
 const BREAKING_REVIEW_VALUE_PATTERN = /^Breaking-Review: (.+)$/
-const FOOTER_TOKEN_PATTERN = /^(?!https?:)[A-Za-z][A-Za-z-]*(?: [A-Z]+)?:/i
+const BREAKING_REVIEW_DETAIL_PATTERN = /^\S+ (\d{4})-(\d{2})-(\d{2}) (approved|approved-with-migration)(?:\s+@[0-9a-f]{7,40})?$/
+// footer token：标准 `<token>: value` 或 `<token> #issue`；token 不允许空格（`BREAKING CHANGE` 由 NOTE_END_PATTERN 处理）。
+const FOOTER_TOKEN_PATTERN = /^(?!https?:)[A-Za-z][A-Za-z0-9-]*(?::(?:\s|$)|\s+#\S+)/i
 
 const NOTE_END_PATTERN = /^(?:[\s|*]*(?:BREAKING\s+CHANGE|BREAKING\s*-\s*CHANGE)\s*:|[\s|*]*Breaking-Review:|[\s|*]*(?:Refs|Closes|Fixes)(?::\s*#|\s+#)|[\s|*]*(?:Signed-off-by|Reviewed-by|Co-authored-by)\s*:)/i
 
@@ -51,6 +53,21 @@ export interface ParsedCommitLike {
     footer?: string | null
 }
 
+function isValidCalendarDate(yearText: string, monthText: string, dayText: string): boolean {
+    const year = Number(yearText)
+    const month = Number(monthText)
+    const day = Number(dayText)
+    if (year < 1 || month < 1 || month > 12 || day < 1 || day > 31) {
+        return false
+    }
+    const date = new Date(0)
+    date.setUTCFullYear(year, month - 1, day)
+    date.setUTCHours(0, 0, 0, 0)
+    return date.getUTCFullYear() === year
+        && date.getUTCMonth() === month - 1
+        && date.getUTCDate() === day
+}
+
 function hasBreakingDescription(lines: string[], index: number, sameLine: string): boolean {
     if (sameLine) {
         return true
@@ -60,6 +77,34 @@ function hasBreakingDescription(lines: string[], index: number, sameLine: string
         return false
     }
     return !NOTE_END_PATTERN.test(nextLine) && !FOOTER_TOKEN_PATTERN.test(nextLine.trim())
+}
+
+function isFooterStartLine(line: string): boolean {
+    const trimmed = line.trim()
+    return BREAKING_REVIEW_LINE_PATTERN.test(line)
+        || BREAKING_CHANGE_PATTERN.test(line)
+        || HYPHENATED_BREAKING_CHANGE_PATTERN.test(line)
+        || FOOTER_TOKEN_PATTERN.test(trimmed)
+}
+
+/**
+ * 定位 footer 区起点：footer 区必须由空行与正文分隔，
+ * 且首行是 footer token（避免正文中形似 token 的行让后续记录混入 footer）。
+ * footer 内允许 note 多行/多段内容，起始位置不受后续空行影响。
+ */
+function findFooterStart(lines: string[]): number {
+    for (let index = 1; index < lines.length; index++) {
+        if (lines[index].trim() === '') {
+            continue
+        }
+        if (lines[index - 1].trim() !== '') {
+            continue
+        }
+        if (isFooterStartLine(lines[index])) {
+            return index
+        }
+    }
+    return -1
 }
 
 export function analyzeBreakingReview(
@@ -75,6 +120,7 @@ export function analyzeBreakingReview(
     const hyphenatedIndexes: number[] = []
     const hyphenatedDescriptions = new Map<number, string>()
     const reviewEntries: Array<{ index: number, valid: boolean }> = []
+    const footerStart = findFooterStart(lines)
 
     lines.forEach((line, index) => {
         const breakingMatch = line.match(BREAKING_CHANGE_PATTERN)
@@ -92,17 +138,23 @@ export function analyzeBreakingReview(
         }
         if (BREAKING_REVIEW_LINE_PATTERN.test(line)) {
             const valueMatch = line.match(BREAKING_REVIEW_VALUE_PATTERN)
-            const value = valueMatch ? valueMatch[1] : ''
-            const valid = valueMatch !== null && BREAKING_REVIEW_PATTERN.test(value)
-            reviewEntries.push({ index, valid })
-            if (!valid) {
+            let valid = false
+            if (valueMatch) {
+                const value = valueMatch[1]
+                const detailMatch = value.match(BREAKING_REVIEW_DETAIL_PATTERN)
+                if (!detailMatch) {
+                    errors.push(`第 ${index + 1} 行：Breaking-Review 格式不合法，应为 Breaking-Review: <确认人标识> <YYYY-MM-DD> <approved|approved-with-migration> [@<7-40 位小写十六进制>]`)
+                } else if (!isValidCalendarDate(detailMatch[1], detailMatch[2], detailMatch[3])) {
+                    errors.push(`第 ${index + 1} 行：Breaking-Review 日期不是真实日历日期：${detailMatch[1]}-${detailMatch[2]}-${detailMatch[3]}`)
+                } else {
+                    valid = true
+                }
+            } else {
                 errors.push(`第 ${index + 1} 行：Breaking-Review 格式不合法，应为 Breaking-Review: <确认人标识> <YYYY-MM-DD> <approved|approved-with-migration> [@<7-40 位小写十六进制>]`)
             }
-            if (index > 0) {
-                const previousLine = lines[index - 1]
-                if (previousLine.trim() !== '' && !FOOTER_TOKEN_PATTERN.test(previousLine)) {
-                    errors.push(`第 ${index + 1} 行：Breaking-Review: 必须与正文以空行分隔，位于 footer 区`)
-                }
+            reviewEntries.push({ index, valid })
+            if (footerStart === -1 || index < footerStart) {
+                errors.push(`第 ${index + 1} 行：Breaking-Review: 必须与正文以空行分隔，位于 footer 区`)
             }
         }
     })

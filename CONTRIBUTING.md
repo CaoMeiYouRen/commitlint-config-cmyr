@@ -68,7 +68,7 @@ npm run dev
     -   若为新增功能，则选择 `feat`
     -   若为移除某些功能，则选择 `BREAKING CHANGE`
         -    `BREAKING CHANGE` 和其他破坏性更新，若不是为了修复 BUG，原则上将拒绝该 PR
-        -    破坏性提交需先取得人工授权，并在提交消息中写入 `Breaking-Review: <确认人标识> <YYYY-MM-DD> <approved|approved-with-migration>` 记录（位于 `BREAKING CHANGE:` 之前）；`commitlint` 的 `breaking-review` 规则会在本地提交时校验，格式与示例见 [README](./README.md#-破坏性提交人工授权校验)
+        -    破坏性提交需先取得人工授权，并在提交消息中写入大写 `Breaking-Review: <确认人标识> <YYYY-MM-DD> <approved|approved-with-migration>` 记录（位于 `BREAKING CHANGE:` 之前；规则配置键为小写 `breaking-review`，记录行大小写敏感）；`commitlint` 的 `breaking-review` 规则会在本地提交时校验，格式与示例见 [README](./README.md#-破坏性提交人工授权校验)
 
 
 5. 推送到分支 ( `git push origin feat/your_feature`)

@@ -235,8 +235,8 @@ export default Configuration;
 
 本配置内置本地 plugin 规则 `breaking-review`（默认 `[2, 'always']`），在 commit-msg / commitlint 校验阶段识别破坏性提交并检查人工授权记录：
 
-- **识别范围**：header 中的 `!`（`feat!: ...`、`feat(scope)!: ...`）以及 footer 中的 `BREAKING CHANGE:` / `BREAKING-CHANGE:`（大小写不敏感，兼容前导空白、`*`、`|` 等形态）。
-- **授权记录格式**：必须写入 footer，且位于第一个 `BREAKING CHANGE:` 之前：
+- **识别范围**：header 中的 `!`（`feat!: ...`、`feat(scope)!: ...`），以及提交消息全文逐行匹配的 `BREAKING CHANGE:` / `BREAKING-CHANGE:`（大小写不敏感，兼容前导空白、`*`、`|` 等 parser note 形态；包括正文中独立成行的标记，规范仍要求将其写在 footer）。
+- **授权记录格式**：必须写入 footer，且位于第一个 `BREAKING CHANGE:` 之前（记录行必须使用标准大写 `Breaking-Review:`；小写 `breaking-review:` 或变形会按格式错误处理）：
 
   ```text
   Breaking-Review: <确认人标识> <YYYY-MM-DD> <approved|approved-with-migration> [@<7-40 位小写十六进制短哈希>]
@@ -262,10 +262,10 @@ export default Configuration;
 规则约束：
 
 - 破坏性提交必须同时提供合规的 `Breaking-Review:` 与**非空** `BREAKING CHANGE:` footer；只写 `!` 会失败。
-- 破坏性提交只能包含一条 `Breaking-Review:`，必须位于 footer 区（与正文以空行分隔），且位于第一个 `BREAKING CHANGE:` 之前。
+- 破坏性提交只能包含一条 `Breaking-Review:`，必须位于消息末尾 footer 区（由空行与正文分隔，首行为 footer token），且位于第一个 `BREAKING CHANGE:` 之前。
 - 默认禁止连字符写法 `BREAKING-CHANGE:`，请使用 `BREAKING CHANGE:`。
-- 非破坏性提交不得包含 `Breaking-Review:`。
-- `Breaking-Review:` 行按标准行首 `Breaking-Review: <...>` 书写，不支持前导空白 / `*` / `|` 变形。
+- 非破坏性提交不得包含 `Breaking-Review:` 记录（不同大小写/变形的不合规记录也会被判格式错误）。
+- `Breaking-Review:` 记录按标准行首 `Breaking-Review: <...>` 书写，区分大小写；不支持前导空白 / `*` / `|` 变形；规则配置键为小写 `breaking-review`。
 - 单条 commit 的破坏性判定与人工确认记录校验由 commitlint 完成；commitlint 本身不扫描历史提交，历史范围审计或 CI 门禁需另行配合 `git log` 扫描脚本。
 
 ### AI 与人工协作流程

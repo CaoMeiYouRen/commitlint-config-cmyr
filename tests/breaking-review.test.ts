@@ -144,6 +144,89 @@ ${footer}`)
         }
     })
 
+    it('BREAKING CHANGE 下一行描述含冒号不被误判为 footer token', () => {
+        const result = analyzeBreakingReview(`feat(api): 移除 v1 包装
+
+Breaking-Review: owner 2026-11-21 approved
+BREAKING CHANGE:
+Remove foo: bar 的旧行为已移除。`)
+        expect(result.valid).toBe(true)
+    })
+
+    it('正文中形似 footer 的行不能让 Breaking-Review 混入 footer 区', () => {
+        const result = analyzeBreakingReview(`feat!: x
+
+正文
+Note: blah
+Breaking-Review: owner 2026-11-21 approved
+BREAKING CHANGE: y`)
+        expect(result.valid).toBe(false)
+        expect(result.errors.some((error) => error.includes('位于 footer 区'))).toBe(true)
+    })
+
+    it('非法日历日期被拒绝，合法闰日通过', () => {
+        for (const date of ['2026-02-30', '2026-99-99', '2026-04-31']) {
+            const result = analyzeBreakingReview(`feat(api): 移除 v1 包装
+
+Breaking-Review: owner ${date} approved
+BREAKING CHANGE: 移除旧结构。`)
+            expect(result.valid).toBe(false)
+            expect(result.errors.some((error) => error.includes('不是真实日历日期'))).toBe(true)
+        }
+        const leapResult = analyzeBreakingReview(`feat(api): 移除 v1 包装
+
+Breaking-Review: owner 2024-02-29 approved
+BREAKING CHANGE: 移除旧结构。`)
+        expect(leapResult.valid).toBe(true)
+    })
+
+    it('小写 breaking-review 记录行按格式错误处理', () => {
+        const result = analyzeBreakingReview(`feat(api): 移除 v1 包装
+
+breaking-review: owner 2026-11-21 approved
+BREAKING CHANGE: 移除旧结构。`)
+        expect(result.valid).toBe(false)
+        expect(result.errors.some((error) => error.includes('格式不合法'))).toBe(true)
+    })
+
+    it('前导空白 / * / | 变形的 Breaking-Review 记录行按格式错误处理', () => {
+        for (const variant of ['  Breaking-Review: owner 2026-11-21 approved', '* Breaking-Review: owner 2026-11-21 approved', '| Breaking-Review: owner 2026-11-21 approved']) {
+            const result = analyzeBreakingReview(`docs(readme): 更新说明
+
+${variant}`)
+            expect(result.valid).toBe(false)
+            expect(result.errors.some((error) => error.includes('格式不合法'))).toBe(true)
+        }
+    })
+
+    it('支持 <token> #issue 作为 footer 区起始行', () => {
+        for (const footer of ['Refs #123', 'Closes #123']) {
+            const result = analyzeBreakingReview(`feat!: x
+
+${footer}
+Breaking-Review: owner 2026-11-21 approved
+BREAKING CHANGE: y`)
+            expect(result.valid).toBe(true)
+        }
+    })
+
+    it('footer note 多行/多段内容不影响 footer 区识别', () => {
+        const result = analyzeBreakingReview(`feat!: x
+
+Breaking-Review: owner 2026-11-21 approved
+BREAKING CHANGE: first paragraph
+
+second paragraph`)
+        expect(result.valid).toBe(true)
+    })
+
+    it('正文中行首 BREAKING CHANGE 也会被识别为破坏性标记', () => {
+        const result = analyzeBreakingReview('feat(api): 调整\n\n正文说明\nBREAKING CHANGE: 移除旧结构。')
+        expect(result.isBreaking).toBe(true)
+        expect(result.valid).toBe(false)
+        expect(result.errors).toContain('缺少 Breaking-Review: 人工确认记录')
+    })
+
     it('允许 BREAKING-CHANGE 兼容模式时仍校验记录顺序', () => {
         const result = analyzeBreakingReview(`feat(api)!: x
 
