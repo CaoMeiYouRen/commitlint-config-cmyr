@@ -16,6 +16,7 @@
         "removeComments": false,
         "resolveJsonModule": true,
         "moduleResolution": "node",
+        "ignoreDeprecations": "6.0",
         "esModuleInterop": true,
         "baseUrl": ".",
         "paths": {

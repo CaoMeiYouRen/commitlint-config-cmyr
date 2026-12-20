@@ -26,6 +26,8 @@
     "commit": "cz",
     "release": "semantic-release",
     "lint": "cross-env NODE_ENV=production eslint . --fix --ext .ts,.js",
+    "test": "pnpm run build && vitest run",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "prebuild": "rimraf dist",
     "build": "cross-env NODE_ENV=production tsdown",
     "dev": "cross-env NODE_ENV=development tsdown --watch",
@@ -33,6 +35,9 @@
   },
   "devDependencies": {
     "@commitlint/cli": "^21.0.1",
+    "@commitlint/lint": "^21.0.1",
+    "@commitlint/load": "^21.0.1",
+    "@commitlint/types": "^21.0.1",
     "@types/debug": "^4.1.7",
     "@types/lodash": "^4.14.178",
     "@types/node": "^26.0.1",
@@ -49,7 +54,8 @@
     "semantic-release": "^26.0.1",
     "semantic-release-cmyr-config": "1.1.0",
     "tsdown": "^0.23.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.11"
   },
   "changelog": {
     "language": "zh"

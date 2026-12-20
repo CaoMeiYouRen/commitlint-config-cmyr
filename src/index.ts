@@ -1,5 +1,8 @@
+import { breakingReviewPlugin } from './breaking-review'
+
 export default {
     extends: ['@commitlint/config-conventional'],
+    plugins: [breakingReviewPlugin],
     rules: {
         'type-enum': [2, 'always', [
             'feat',
@@ -19,6 +22,7 @@ export default {
         'body-max-line-length': [0, 'never'],
         'footer-max-line-length': [0, 'never'],
         'header-max-length': [2, 'always', 140],
+        'breaking-review': [2, 'always'],
     },
     prompt: {
         questions: {
