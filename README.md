@@ -9,7 +9,7 @@
   <a href="https://github.com/CaoMeiYouRen/commitlint-config-cmyr/actions?query=workflow%3ARelease" target="_blank">
     <img alt="GitHub Workflow Status" src="https://img.shields.io/github/actions/workflow/status/CaoMeiYouRen/commitlint-config-cmyr/release.yml?branch=master">
   </a>
-  <img src="https://img.shields.io/badge/node-%3E%3D18-blue.svg" />
+  <img src="https://img.shields.io/badge/node-%3E%3D26.13-blue.svg" />
   <a href="https://github.com/CaoMeiYouRen/commitlint-config-cmyr#readme" target="_blank">
     <img alt="Documentation" src="https://img.shields.io/badge/documentation-yes-brightgreen.svg" />
   </a>
@@ -49,7 +49,7 @@
 
 ## 📋 依赖要求
 
--   Node.js >=18
+-   Node.js >=26.13.0（满足 `@commitlint/cli` 21、`tsdown`、`lint-staged`、`semantic-release` 等直接开发/发布工具链要求；CI 固定 Node 26.13.1）
 
 ## 📦 安装
 
@@ -303,7 +303,7 @@ export default {
 
 **导出形态**：`package.json` 通过 `main` / `module` / `types` / `exports` 提供双入口；CJS `require('commitlint-config-cmyr')` 直接返回配置对象，ESM `import config from 'commitlint-config-cmyr'` 使用 `default` 导出配置对象。
 
-共享配置默认启用 `breaking-review`，如需关闭或放宽参数请在消费方配置中显式覆盖。该默认行为对既有消费方属于破坏性行为变更，升级时建议按主版本发布并在发布说明中提示。
+共享配置默认启用 `breaking-review`，如需关闭或放宽参数请在消费方配置中显式覆盖。该默认行为对既有消费方属于破坏性行为变更，同时最低 Node.js 要求上调至 26.13.0；升级时建议按主版本发布并在发布说明中提示。
 
 ## 🛠️ 开发相关
 

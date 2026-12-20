@@ -20,7 +20,7 @@
     "dist"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=26.13.0"
   },
   "scripts": {
     "commit": "cz",

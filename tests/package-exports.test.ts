@@ -12,6 +12,7 @@ describe('构建产物导出形态', () => {
         expect(packageJson.types).toBe('dist/index.d.mts')
         expect(packageJson.exports['.'].require).toBe('./dist/index.cjs')
         expect(packageJson.exports['.'].import).toBe('./dist/index.mjs')
+        expect(packageJson.engines.node).toBe('>=26.13.0')
     })
 
     it('CJS require 直接返回配置对象，ESM 使用 default 导出配置', async () => {
