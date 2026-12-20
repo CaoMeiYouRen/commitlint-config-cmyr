@@ -1,5 +1,18 @@
 # commitlint-config-cmyr
 
+# [2.0.0](https://github.com/CaoMeiYouRen/commitlint-config-cmyr/compare/v1.0.1...v2.0.0) (2026-12-20)
+
+
+### ✨ 新功能
+
+* **commitlint:** 增加破坏性提交人工授权校验门禁 ([d5aa45c](https://github.com/CaoMeiYouRen/commitlint-config-cmyr/commit/d5aa45c))
+
+
+### 🐛 Bug 修复
+
+* **breaking-review:** 修复门禁边界并补强日期与文档校验 ([b59b7af](https://github.com/CaoMeiYouRen/commitlint-config-cmyr/commit/b59b7af)), closes [#issue](https://github.com/CaoMeiYouRen/commitlint-config-cmyr/issues/issue)
+* **deps:** 升级 semantic-release-cmyr-config 至 1.1.1 修复发布说明生成 ([f09e041](https://github.com/CaoMeiYouRen/commitlint-config-cmyr/commit/f09e041))
+
 ## [1.0.1](https://github.com/CaoMeiYouRen/commitlint-config-cmyr/compare/v1.0.0...v1.0.1) (2026-05-24)
 
 
